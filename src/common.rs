@@ -20,6 +20,12 @@ pub struct Chars {
     pub untracked_char: &'static str,
 }
 
+impl Default for Chars {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Chars {
     pub fn new() -> Chars {
         Chars {
@@ -50,20 +56,20 @@ pub struct ShellFormatter {
 impl ShellFormatter {
     pub fn format_output(&self, extractor: &Extractor) -> String {
         let mut out = String::new();
-        let unmerged_counts = extractor.get_unmerged(&self.chars.unmerged_char);
-        let untracked_counts = extractor.get_untracked(&self.chars.untracked_char);
+        let unmerged_counts = extractor.get_unmerged(self.chars.unmerged_char);
+        let untracked_counts = extractor.get_untracked(self.chars.untracked_char);
         let unstaged_counts = extractor.get_unstaged(
-            &self.chars.modified_char,
-            &self.chars.deleted_char,
-            &self.chars.type_changed_char,
+            self.chars.modified_char,
+            self.chars.deleted_char,
+            self.chars.type_changed_char,
         );
         let staged_counts = extractor.get_staged(
-            &self.chars.modified_char,
-            &self.chars.deleted_char,
-            &self.chars.renamed_char,
-            &self.chars.new_char,
-            &self.chars.type_changed_char,
-            &self.chars.copied_char,
+            self.chars.modified_char,
+            self.chars.deleted_char,
+            self.chars.renamed_char,
+            self.chars.new_char,
+            self.chars.type_changed_char,
+            self.chars.copied_char,
         );
 
         write!(
@@ -219,5 +225,31 @@ mod tests {
         assert!(pos_unmerged < pos_untrack);
         assert!(pos_untrack < pos_ahead);
         assert!(pos_ahead < pos_behind);
+    }
+
+    #[test]
+    fn empty_formatter_no_escape_codes() {
+        let status = "## main...origin/main [ahead 1]\n M f1\n?? f2\n";
+        let chars = Chars::new();
+        let out = crate::empty::EmptyFormatter::new(chars).get_output(&Extractor::new(status));
+        assert!(!out.contains("\x1b"));
+        assert!(out.contains("main"));
+        assert!(out.contains("{>1}"));
+        assert!(out.contains("%1"));
+        assert!(out.contains("*1"));
+    }
+
+    #[test]
+    fn empty_formatter_clean_branch() {
+        let chars = Chars::new();
+        let out = crate::empty::EmptyFormatter::new(chars).get_output(&Extractor::new("## main\n"));
+        assert_eq!(out, "main");
+    }
+
+    #[test]
+    fn empty_formatter_no_sections_when_clean() {
+        let chars = Chars::new();
+        let out = crate::empty::EmptyFormatter::new(chars).get_output(&Extractor::new("## dev\n"));
+        assert!(!out.contains('|'));
     }
 }

@@ -43,7 +43,7 @@ impl AnsiFormatter {
                 start: String::from("\x1b[38;5;66m"),
                 end: String::from("\x1b[0m"),
             },
-            chars: chars,
+            chars,
         };
         AnsiFormatter { shell }
     }

@@ -43,7 +43,7 @@ impl BashFormatter {
                 start: String::from("\\[\\033[38;5;66m\\]"),
                 end: String::from("\\[\\033[0m\\]"),
             },
-            chars: chars,
+            chars,
         };
         BashFormatter { shell }
     }

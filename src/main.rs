@@ -5,6 +5,7 @@ use std::str;
 use git_status::ansi::AnsiFormatter;
 use git_status::bash::BashFormatter;
 use git_status::common::{Chars, OutputFormatter};
+use git_status::empty::EmptyFormatter;
 use git_status::extractor::Extractor;
 use git_status::zsh::ZshFormatter;
 
@@ -13,7 +14,7 @@ fn main() {
     let shell: &str = if shell_vec.len() == 2 {
         &shell_vec[1]
     } else {
-        "ansi"
+        "empty"
     };
     let status_vec = Command::new("git")
         .arg("status")
@@ -45,6 +46,7 @@ fn main() {
         "bash" => BashFormatter::new(chars).get_output(&extractor),
         "zsh" => ZshFormatter::new(chars).get_output(&extractor),
         "ansi" => AnsiFormatter::new(chars).get_output(&extractor),
+        "empty" => EmptyFormatter::new(chars).get_output(&extractor),
         _ => String::from(""),
     };
     println!("{}", branch_final);
